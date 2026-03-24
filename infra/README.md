@@ -5,6 +5,7 @@ This Terraform stack provisions a simple single-host AWS deployment for the PMS 
 It creates:
 
 - One EC2 instance sized `t3.small`
+- One `20 GB` `gp3` root volume for the host OS and Docker build workspace
 - One additional `20 GB` `gp3` EBS volume mounted at `/data/postgres`
 - One private, versioned, encrypted S3 bucket for backups
 - One security group for SSH, HTTP, HTTPS, and direct app traffic on `3000`
@@ -57,5 +58,5 @@ To run the app on the instance:
 ## Notes
 
 - This stack assumes the AWS account has a default VPC and default subnets in `ap-south-1`.
-- The root volume is left as the AMI default, matching your requirement.
+- The root volume is explicitly set to `20 GB gp3` so local Docker image builds have enough space.
 - The production compose override binds Postgres data to `/data/postgres`, which is the attached EBS volume prepared by the instance bootstrap.

@@ -186,11 +186,17 @@ resource "aws_instance" "app" {
     data_device_name = var.postgres_data_device_name
   })
 
+  root_block_device {
+    volume_size           = var.root_volume_size
+    volume_type           = var.root_volume_type
+    delete_on_termination = true
+  }
+
   tags = merge(local.common_tags, { Name = "${var.project_name}-app" })
 }
 
 resource "aws_ebs_volume" "postgres_data" {
-  availability_zone = aws_instance.app.availability_zone
+  availability_zone = data.aws_subnet.selected.availability_zone
   size              = var.postgres_data_volume_size
   type              = "gp3"
 

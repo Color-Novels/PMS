@@ -16,6 +16,18 @@ variable "instance_type" {
   default     = "t3.small"
 }
 
+variable "root_volume_size" {
+  description = "Size of the EC2 root volume in GiB."
+  type        = number
+  default     = 20
+}
+
+variable "root_volume_type" {
+  description = "EBS volume type for the EC2 root volume."
+  type        = string
+  default     = "gp3"
+}
+
 variable "key_name" {
   description = "Optional existing EC2 key pair name for SSH access."
   type        = string
