@@ -55,6 +55,11 @@ To run the app on the instance:
    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
    ```
 
+4. Migrate
+   ```bash
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app npx prisma migrate deploy
+   ```
+
 ## Notes
 
 - This stack assumes the AWS account has a default VPC and default subnets in `ap-south-1`.
