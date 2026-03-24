@@ -10,7 +10,6 @@ import {
     DialogTrigger,
     DialogFooter,
 } from "@/components/ui/dialog";
-import {Checkbox} from "@/components/ui/checkbox";
 import {Plus} from "lucide-react";
 import {
     FaUser, FaIdCard, FaPhone, FaCalendarAlt, FaMapMarkerAlt,
@@ -23,16 +22,12 @@ import {addPatient} from "@/app/lib/actions";
 import IconedInput from "@/app/(dashboard)/_components/IconedInput";
 import CustomGenderSelect from "@/app/(dashboard)/patients/_components/CustomGenderSelect";
 import {Label} from "@/components/ui/label";
-import {Queue} from "@prisma/client";
-import {getActiveQueue} from "@/app/lib/actions/queue";
-import {addPatientToQueue} from "@/app/lib/actions/queue";
 import {calcAge} from "@/app/lib/utils";
 
 type Gender = "" | "MALE" | "FEMALE";
 
 interface AddPatientFormProps {
     text?: string;
-    queueId?: number;
     onSuccess?: () => void;
 }
 
@@ -53,8 +48,6 @@ export default function AddPatientForm({
         weight: "",
         gender: "",
     });
-    const [queue, setQueue] = useState<Queue | null>(null)
-    const [addToQueue, setAddToQueue] = useState(false);
 
 
     const resetForm = () => {
@@ -70,7 +63,6 @@ export default function AddPatientForm({
         });
         setAge("");
         setUseAge(false);
-        setAddToQueue(false);
     }
 
     // Update birthDate when age changes
@@ -101,15 +93,6 @@ export default function AddPatientForm({
             }
         }
     }, [formData.birthDate, useAge]);
-
-    // Fetch the active queue when the component mounts
-    useEffect(() => {
-        const fetchQueue = async () => {
-            const activeQueue = await getActiveQueue();
-            setQueue(activeQueue);
-        };
-        fetchQueue().then();
-    }, []);
 
     const parseNIC = (nic: string) => {
         // Return early if NIC is not valid
@@ -216,29 +199,10 @@ export default function AddPatientForm({
         });
 
         if (result.success && result.data) {
-            const newPatientId = result.data;
-
-            // If addToQueue is true, add patient to queue
-            if (addToQueue && queue) {
-                const result = await handleServerAction(() => addPatientToQueue({
-                    queueId: queue.id,
-                    patientId: newPatientId
-                }), {
-                    loadingMessage: "Adding Patient to Queue..."
-                });
-                if (result.success) {
-                    setOpen(false);
-                    resetForm();
-                    if (onSuccess) {
-                        onSuccess();
-                    }
-                }
-            } else {
-                setOpen(false);
-                resetForm();
-                if (onSuccess) {
-                    onSuccess();
-                }
+            setOpen(false);
+            resetForm();
+            if (onSuccess) {
+                onSuccess();
             }
         }
     }
@@ -286,29 +250,6 @@ export default function AddPatientForm({
         }
     };
 
-    // Animation variants
-    const titleVariants = {
-        initial: {
-            opacity: 0,
-            y: 0,
-        },
-        animate: {
-            opacity: 1,
-            y: 0,
-            transition: {
-                duration: 0.3,
-                ease: "easeOut"
-            }
-        },
-        exit: {
-            opacity: 0,
-            y: 0,
-            transition: {
-                duration: 0.2,
-                ease: "easeIn"
-            }
-        }
-    };
 
     const buttonVariants = {
         initial: {scale: 1},
@@ -343,19 +284,7 @@ export default function AddPatientForm({
                 <DialogHeader>
                     <DialogTitle className="flex items-center">
                         <Plus className="w-6 h-6 mr-2 text-green-600"/>
-                        <AnimatePresence mode="wait">
-                            <motion.span
-                                key={addToQueue && queue ? 'queue' : 'normal'}
-                                variants={titleVariants}
-                                initial="initial"
-                                animate="animate"
-                                exit="exit"
-                            >
-                                {addToQueue && queue
-                                    ? `Add Patient & Add to Queue #${queue.id}`
-                                    : "Add Patient"}
-                            </motion.span>
-                        </AnimatePresence>
+                        Add Patient
                     </DialogTitle>
                 </DialogHeader>
 
@@ -466,27 +395,6 @@ export default function AddPatientForm({
                         <CustomGenderSelect value={formData.gender} onValueChange={handleGenderChange}/>
                     </div>
 
-                    {/* Checkbox for Add to active queue - simplified with larger checkbox */}
-                    {queue && (
-                        <div
-                            className="flex items-center space-x-3 p-2 rounded-md hover:bg-muted/50 transition-colors duration-200">
-                            <Checkbox
-                                id="add-to-queue"
-                                checked={addToQueue}
-                                onCheckedChange={(checked) => {
-                                    setAddToQueue(checked === true);
-                                }}
-                                className="h-5 w-5" // Made checkbox larger
-                            />
-                            <Label
-                                htmlFor="add-to-queue"
-                                className="text-sm cursor-pointer select-none font-medium"
-                            >
-                                Add to active queue #{queue.id}
-                            </Label>
-                        </div>
-                    )}
-
                     <DialogFooter>
                         <motion.div
                             whileHover={{scale: 1.02}}
@@ -501,26 +409,9 @@ export default function AddPatientForm({
                             whileHover={{scale: 1.02}}
                             whileTap={{scale: 0.98}}
                         >
-                            <AnimatePresence mode="wait">
-                                <Button
-                                    type="submit"
-                                    key={addToQueue && queue ? 'queue-button' : 'add-button'}
-                                    className="relative overflow-hidden"
-                                >
-                                    <motion.span
-                                        key={addToQueue && queue ? 'queue-text' : 'normal-text'}
-                                        variants={titleVariants}
-                                        initial="initial"
-                                        animate="animate"
-                                        exit="exit"
-                                        className="block"
-                                    >
-                                        {addToQueue && queue
-                                            ? `Add Patient & Add to Queue #${queue.id}`
-                                            : "Add Patient"}
-                                    </motion.span>
-                                </Button>
-                            </AnimatePresence>
+                            <Button type="submit">
+                                Add Patient
+                            </Button>
                         </motion.div>
                     </DialogFooter>
                 </form>

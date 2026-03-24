@@ -10,7 +10,7 @@ async function createUsers() {
     {
       email: "drdinej@gmail.com",
       mobile: "0765432189",
-      password: "$2a$10$B/OCeM1hONRl8UjZJn15GeYQaKOLl8FVIJZABHQpUbu0W9OVXjRbi",
+      password: "$2a$12$6Den2K94xW.2A1wETFeS9OKjqnFjbIGHYFmsADjMiP7i5H6BkatMa",
       role: Role.DOCTOR,
       gender: Gender.MALE,
       name: "Dinej Chandrasiri",

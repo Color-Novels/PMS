@@ -1,4 +1,3 @@
-import PendingPatients from "@/app/(dashboard)/_components/topbar/PendingPatients";
 import React, {Suspense} from "react";
 import CustomSideBarTrigger from "@/app/(dashboard)/_components/topbar/CustomSideBarTrigger";
 import UserDetails, {UserDetailsSkeleton} from "@/app/(dashboard)/_components/topbar/user-details";
@@ -15,7 +14,6 @@ export default async function TopBar() {
             className={"h-14 w-full bg-white flex items-center justify-between px-1 py-3 border-b border-primary-900/25 shadow"}>
             <div className={"flex items-center gap-3"}>
                 <CustomSideBarTrigger/>
-                <PendingPatients session={session} />
             </div>
             <div>
                 <div className={"flex gap-3 items-center"}>

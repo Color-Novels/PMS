@@ -24,7 +24,6 @@ model Patient {
   PatientHistory  PatientHistory[]
   reports         PatientReport[]
   prescription    Prescription[]
-  queueEntry      QueueEntry[]
   USSReferral     USSReferral[]
   referralLetters ReferralLetter[]
 }
@@ -48,27 +47,6 @@ model User {
   mobile   String
   password String
   role     Role
-}
-
-model Queue {
-  id      Int          @id @default(autoincrement())
-  start   DateTime     @default(now())
-  end     DateTime?
-  status  QueueStatus  @default(IN_PROGRESS)
-  entries QueueEntry[]
-}
-
-model QueueEntry {
-  id        Int         @id @default(autoincrement())
-  token     Int
-  status    VisitStatus @default(PENDING)
-  queueId   Int
-  patientId Int
-  time      DateTime    @default(now())
-  patient   Patient     @relation(fields: [patientId], references: [id])
-  queue     Queue       @relation(fields: [queueId], references: [id])
-
-  @@unique([queueId, token])
 }
 
 model DrugBrand {
@@ -339,17 +317,6 @@ enum Gender {
 enum Role {
   DOCTOR
   NURSE
-}
-
-enum QueueStatus {
-  IN_PROGRESS
-  COMPLETED
-}
-
-enum VisitStatus {
-  PENDING
-  PRESCRIBED
-  COMPLETED
 }
 
 enum DrugType {

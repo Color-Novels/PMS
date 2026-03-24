@@ -12,7 +12,6 @@ import {
 } from "@/app/(dashboard)/patients/[id]/prescriptions/add/_components/IssueFromInventory";
 import {VitalFormData} from "@/app/(dashboard)/admin/prescription/_components/AddVitalDialog";
 import {redirect} from "next/navigation";
-import {triggerQueueUpdate} from "@/app/lib/actions/queue";
 
 export async function completePrescription(
     prescriptionID: number
@@ -58,7 +57,7 @@ export async function completePrescription(
         }
 
         // Perform all database operations in a transaction
-        const result = await prisma.$transaction(async (tx) => {
+        await prisma.$transaction(async (tx) => {
             // Prepare batch updates (more efficient than sequential updates)
             const batchUpdates = prescription.issues.map(issue =>
                 tx.batch.update({
@@ -79,31 +78,10 @@ export async function completePrescription(
                 where: {id: prescriptionID},
                 data: {status: "COMPLETED"},
             });
-
-            // Check and update queue entry if exists
-            const queueEntry = await tx.queueEntry.findFirst({
-                where: {
-                    patientId: prescription.patientId,
-                    status: "PRESCRIBED",
-                },
-            });
-
-            if (queueEntry) {
-                await tx.queueEntry.update({
-                    where: {id: queueEntry.id},
-                    data: {status: "COMPLETED"},
-                });
-                return queueEntry.id;
-            }
-
-            return null;
         });
 
         // Handle revalidation after transaction
         revalidatePath(`/patients/${prescription.patientId}/prescriptions`);
-        if (result) {
-            await triggerQueueUpdate();
-        }
 
         return {
             success: true,
@@ -462,7 +440,7 @@ export async function addPrescription({
         }));
 
         // Execute database operations in a transaction with optimized queries
-        const queueId = await prisma.$transaction(async (tx) => {
+        await prisma.$transaction(async (tx) => {
             // Create prescription with all related data in one operation
             const prescription = await tx.prescription.create({
                 data: {
@@ -481,22 +459,6 @@ export async function addPrescription({
                 },
             });
 
-            // Update queue status if needed - using findFirst with select for minimum data
-            const queueEntry = await tx.queueEntry.findFirst({
-                where: {
-                    patientId: patientID,
-                    status: "PENDING",
-                },
-                select: {id: true}
-            });
-
-            if (queueEntry) {
-                await tx.queueEntry.update({
-                    where: {id: queueEntry.id},
-                    data: {status: "PRESCRIBED"},
-                });
-            }
-
             // Batch strategy history updates with more efficient operation
             await tx.stratergyHistory.createMany({
                 data: prescription.issues.map(issue => ({
@@ -505,14 +467,9 @@ export async function addPrescription({
                 })),
                 skipDuplicates: true, // This replaces the upsert operation
             });
-
-            return queueEntry?.id;
         });
 
-        // Handle path revalidation and queue updates after successful transaction
-        if (queueId) {
-            await triggerQueueUpdate();
-        }
+        // Handle path revalidation after successful transaction
         revalidatePath(`/patients/${patientID}/prescriptions`);
         return {
             success: true,

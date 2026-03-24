@@ -373,21 +373,3 @@ export type PrescriptionCard = {
         };
     }>;
 }
-//
-// type QueueCountCacheType = {
-//     dirty: boolean;
-//     data: Awaited<ReturnType<typeof getPendingPatientsCount>>;
-//     timestamp: number;
-//     fetchPromise: Promise<Awaited<ReturnType<typeof getPendingPatientsCount>>> | null;
-// }
-//
-// export const queueCountCache: QueueCountCacheType = {
-//     dirty: true,
-//     data: {total: 0, pending: 0},
-//     timestamp: 0,
-//     fetchPromise: null
-// };
-//
-// export const invalidateQueueCountCache = () => {
-//     queueCountCache.dirty = true;
-// }
