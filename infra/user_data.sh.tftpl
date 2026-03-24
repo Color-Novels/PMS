@@ -2,7 +2,7 @@
 set -euxo pipefail
 
 dnf update -y
-dnf install -y docker curl xfsprogs
+dnf install -y docker xfsprogs
 
 systemctl enable docker
 systemctl start docker
