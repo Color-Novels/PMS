@@ -492,3 +492,6 @@ ALTER TABLE "BatchHistory" ADD CONSTRAINT "BatchHistory_drugId_fkey" FOREIGN KEY
 
 -- AddForeignKey
 ALTER TABLE "BatchHistory" ADD CONSTRAINT "BatchHistory_unitConcentrationId_fkey" FOREIGN KEY ("unitConcentrationId") REFERENCES "UnitConcentration"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+INSERT INTO "User" ("email", "name", "gender", "mobile", "password", "role")
+VALUES ('dinejchandrasiri@gmail.com', 'Dinej Chandrasiri', 'MALE', '0718236977', '$2a$12$ZG5eJM4SKUgg8IxjWPgqxOnJdf7m7P6fjSUdlC/kiBltmRH/Ushcm', 'DOCTOR');
