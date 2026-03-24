@@ -1,6 +1,5 @@
 services:
   db:
-    ports: []
     volumes:
       - /data/postgres:/var/lib/postgresql/data
 
