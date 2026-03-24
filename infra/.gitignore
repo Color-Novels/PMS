@@ -1,0 +1,30 @@
+# Terraform state files
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+tfplan
+
+# Terraform variable files (keep terraform.tfvars tracked, but ignore any with credentials)
+# Note: We don't store credentials in .tfvars anymore, but keeping this for safety
+*credentials*.tfvars
+*secret*.tfvars
+*.auto.tfvars
+terraform.tfvars
+
+# Crash log files
+crash.log
+crash.*.log
+
+# Terraform directory
+.terraform/
+.terraform.lock.hcl
+
+# Override files
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# CLI configuration files
+.terraformrc
+terraform.rc

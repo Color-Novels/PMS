@@ -7,6 +7,18 @@ import {Badge} from "@/components/ui/badge"
 
 const changelog = [
     {
+        version: "1.3",
+        date: "2026-03-24",
+        updates: [
+            { type: "Removed", description: "Removed the overengineered Queue system: dropped Queue and QueueEntry models and deleted queue-related UI and actions." },
+            { type: "Added", description: "Pending Prescriptions page accessible to nurses and doctors. List PENDING prescriptions with date/search filters and direct actions to issue medicines or view details." },
+            { type: "Removed", description: "Removed Pusher-based real-time queue updates; switched to manual refresh for pending prescriptions." },
+            { type: "Changed", description: "Applied Prisma migration to remove Queue and QueueEntry tables (migration: 20260324170613_remove_queue_system)." },
+            { type: "Changed", description: "Cleaned frontend and backend: deleted /queue pages, removed Add to Queue flows, updated sidebar and TopBar to simplify nurse workflows." }
+        ]
+    },
+
+    {
         version: "1.2",
         date: "2025-09-05",
         updates: [

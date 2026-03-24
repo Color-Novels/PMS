@@ -1,0 +1,14 @@
+aws_region            = "ap-south-1"
+project_name          = "pms-thoduwawa"
+instance_type         = "t3.small"
+postgres_data_volume_size = 20
+backup_bucket_name    = "pms-thoduwawa-backups-unique-name"
+
+# Replace with your IP/CIDR before applying.
+ssh_ingress_cidrs = ["0.0.0.0/0"]
+
+# Restrict these once you put a reverse proxy or load balancer in front.
+app_ingress_cidrs = ["0.0.0.0/0"]
+
+# Optional existing EC2 key pair.
+# key_name = "your-keypair-name"

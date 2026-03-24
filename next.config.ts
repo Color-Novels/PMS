@@ -1,10 +1,11 @@
 import type {NextConfig} from "next";
 
 const nextConfig: NextConfig = {
-    ...(process.env.NODE_ENV === 'production' && {output: 'standalone'}),
+    output: 'standalone',
     typescript: {
-        ignoreBuildErrors: process.env.NODE_ENV === 'production',
-    }
+        ignoreBuildErrors: false,
+    },
+    poweredByHeader: false,
 };
 
 export default nextConfig;

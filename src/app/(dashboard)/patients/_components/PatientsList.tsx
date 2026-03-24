@@ -3,9 +3,7 @@ import Link from "next/link";
 import { calcAge, getInitials } from "@/app/lib/utils";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { Patient } from "@prisma/client";
-import AddToActiveQueueButton from "@/app/(dashboard)/patients/_components/AddToActiveQueueButton";
 import { Card } from "@/components/ui/card";
-import {getActiveQueue} from "@/app/lib/actions/queue";
 
 export default async function PatientsList({
   patients,
@@ -19,8 +17,6 @@ export default async function PatientsList({
     return "bg-gray-100 text-gray-800 hover:bg-gray-200";
   };
 
-  const activeQueue = await getActiveQueue();
-
   return (
     <div className="flex flex-col gap-4">
       {patients.length > 0 ? (
@@ -29,10 +25,9 @@ export default async function PatientsList({
             key={patient.id}
             className="flex items-center justify-between p-5 hover:bg-gray-50 hover:shadow-md transition-all duration-300"
           >
-            {/* Clickable area for navigation */}
             <Link
               href={`/patients/${patient.id}`}
-              className="flex-1 flex justify-between items-center pr-6"
+              className="flex-1 flex justify-between items-center"
             >
               {/* Patient Name */}
               <div
@@ -69,16 +64,6 @@ export default async function PatientsList({
                 </span>
               </div>
             </Link>
-
-            {/* Add to Active Queue Button */}
-            {activeQueue && (
-              <div className="ml-6">
-                <AddToActiveQueueButton
-                  patientID={patient.id}
-                  queue={activeQueue}
-                />
-              </div>
-            )}
           </Card>
         ))
       ) : (

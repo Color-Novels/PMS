@@ -5,6 +5,17 @@
 
 ---
 
+## Changelog
+
+### v1.3 — 2026-03-24
+- Removed the overengineered queue system (Queue and QueueEntry models) and all queue-related UI/actions.
+- Added a unified "Pending Prescriptions" page accessible to both nurses and doctors. Nurses can issue medicines; doctors can view pending prescriptions.
+- Removed Pusher real-time queue updates; switched to manual refresh for pending prescriptions.
+- Applied Prisma migration to drop Queue and QueueEntry tables: `20260324170613_remove_queue_system`.
+- Cleaned frontend and backend code: deleted `/queue` pages and components, removed "Add to Queue" flows, updated sidebar and TopBar.
+
+---
+
 ## 📜 Project Overview
 
 This project uses **Next.js (App Router)** with TypeScript for strongly typed API responses and structured error handling.  

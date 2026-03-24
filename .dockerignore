@@ -3,13 +3,16 @@ node_modules
 npm-debug.log*
 
 # Build artifacts
-.next/cache
-.next/trace
+.next
+dist
+build
 
 # Environment and config
 .env
 .env.local
 .env.*.local
+.env.production
+.env.development
 
 # Version control
 .git
@@ -31,5 +34,4 @@ coverage
 
 # Misc
 README.md
-docker-compose.yml
-Dockerfile
+tsconfig.tsbuildinfo

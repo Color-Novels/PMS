@@ -17,7 +17,6 @@ import {
 } from "@/components/ui/sidebar"
 import Link from "next/link"
 import {
-    Clock,
     LayoutDashboard,
     Package,
     Shield,
@@ -25,7 +24,8 @@ import {
     UserPen,
     ChevronRight,
     CircleDollarSign,
-    Info
+    Info,
+    Pill
 } from "lucide-react"
 import {Role} from '@prisma/client';
 import {SidebarItem} from "@/app/lib/definitions";
@@ -48,30 +48,17 @@ export const DoctorLinks: SidebarItem[] = [
     },
     {
         type: "link",
+        title: "Pending Prescriptions",
+        url: "/pending-prescriptions",
+        icon: Pill,
+        isActive: false,
+    },
+    {
+        type: "link",
         title: "Daily Income",
         url: "/income-by-patients",
         icon: CircleDollarSign,
         isActive: false,
-    },
-    {
-        type: "expandable",
-        title: "Queue",
-        initiallyExpanded: true,
-        icon: Clock,
-        items: [
-            {
-                type: "link",
-                title: "Active queue",
-                url: "/queue/active",
-                isActive: false,
-            },
-            {
-                type: "link",
-                title: "All queues",
-                url: "/queue",
-                isActive: false,
-            }
-        ]
     },
     {
         type: "expandable",
@@ -169,24 +156,11 @@ export const NurseLinks: SidebarItem[] = [
         isActive: false,
     },
     {
-        type: "expandable",
-        title: "Queue",
-        initiallyExpanded: true,
-        icon: Clock,
-        items: [
-            {
-                type: "link",
-                title: "Active queue",
-                url: "/queue/active",
-                isActive: false,
-            },
-            {
-                type: "link",
-                title: "All queues",
-                url: "/queue",
-                isActive: false,
-            }
-        ]
+        type: "link",
+        title: "Pending Prescriptions",
+        url: "/pending-prescriptions",
+        icon: Pill,
+        isActive: false,
     },
     {
         type: "link",
