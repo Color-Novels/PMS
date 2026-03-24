@@ -11,6 +11,7 @@ RUN npm ci
 # Build stage
 FROM base AS builder
 ENV NODE_ENV=production
+ENV NODE_OPTIONS=--max-old-space-size=1536
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 

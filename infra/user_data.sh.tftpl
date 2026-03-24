@@ -16,6 +16,11 @@ curl -SL "https://github.com/docker/compose/releases/download/$${COMPOSE_VERSION
   -o /usr/local/lib/docker/cli-plugins/docker-compose
 chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
 
+BUILDX_VERSION="v0.18.0"
+curl -SL "https://github.com/docker/buildx/releases/download/$${BUILDX_VERSION}/buildx-$${BUILDX_VERSION}.linux-amd64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-buildx
+chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
+
 mkdir -p /data/postgres
 
 DATA_DEVICE=""
