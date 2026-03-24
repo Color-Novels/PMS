@@ -9,7 +9,7 @@ backup_bucket_name        = "pms-thoduwawa-backups-unique-name"
 # Replace with your IP/CIDR before applying.
 ssh_ingress_cidrs = ["0.0.0.0/0"]
 
-# Restrict these once you put a reverse proxy or load balancer in front.
+# Restrict these to the client networks that should be able to reach HTTPS.
 app_ingress_cidrs = ["0.0.0.0/0"]
 
 # Optional existing EC2 key pair.

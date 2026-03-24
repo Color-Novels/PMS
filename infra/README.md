@@ -8,7 +8,7 @@ It creates:
 - One `20 GB` `gp3` root volume for the host OS and Docker build workspace
 - One additional `20 GB` `gp3` EBS volume mounted at `/data/postgres`
 - One private, versioned, encrypted S3 bucket for backups
-- One security group for SSH, HTTP, HTTPS, and direct app traffic on `3000`
+- One security group for SSH and HTTPS
 - One IAM role/profile so the instance can use SSM and write backups to the S3 bucket
 
 ## Files

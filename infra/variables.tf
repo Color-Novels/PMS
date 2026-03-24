@@ -41,7 +41,7 @@ variable "ssh_ingress_cidrs" {
 }
 
 variable "app_ingress_cidrs" {
-  description = "CIDR blocks allowed to reach the application ports."
+  description = "CIDR blocks allowed to reach the application over HTTPS."
   type        = list(string)
   default     = ["0.0.0.0/0"]
 }
