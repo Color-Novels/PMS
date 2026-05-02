@@ -1,6 +1,6 @@
 import type {LucideIcon} from "lucide-react";
-import {ChargeType, Role} from "@prisma/client";
 import type {DrugType, BatchStatus} from "@prisma/client";
+import type {ChargeType, Role} from "@prisma/client";
 
 export type SessionPayload = {
     id: number;

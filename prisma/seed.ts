@@ -1,6 +1,8 @@
-import { Gender, PrismaClient, Role } from "@prisma/client";
+import { Gender, Role } from "@prisma/client";
 
-const prisma = new PrismaClient();
+import { createPrismaClient } from "../src/app/lib/prisma";
+
+const prisma = createPrismaClient();
 
 async function createUsers() {
   console.log("\n--- Creating Users ---");

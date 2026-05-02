@@ -27,9 +27,8 @@ import {
     Info,
     Pill
 } from "lucide-react"
-import {Role} from '@prisma/client';
-import {SidebarItem} from "@/app/lib/definitions";
 import {usePathname} from "next/navigation";
+import type {SessionPayload, SidebarItem} from "@/app/lib/definitions";
 
 export const DoctorLinks: SidebarItem[] = [
     {
@@ -212,9 +211,9 @@ export const NurseLinks: SidebarItem[] = [
     }
 ];
 
-const AppSidebarLinks = ({role}: { role: Role }) => {
+const AppSidebarLinks = ({role}: { role: SessionPayload["role"] }) => {
     const pathname = usePathname();
-    const links = role === Role.DOCTOR ? DoctorLinks : NurseLinks;
+    const links = role === "DOCTOR" ? DoctorLinks : NurseLinks;
 
     // Helper function to check if any sub-items match the current path
     const shouldExpandGroup = (items: Array<{ url: string }>) => {
@@ -223,7 +222,7 @@ const AppSidebarLinks = ({role}: { role: Role }) => {
 
     return (
         <SidebarGroup>
-            <SidebarGroupLabel>{role === Role.DOCTOR ? "Doctor" : "Nurse"} Navigation</SidebarGroupLabel>
+            <SidebarGroupLabel>{role === "DOCTOR" ? "Doctor" : "Nurse"} Navigation</SidebarGroupLabel>
             <SidebarMenu>
                 {links.map((link) =>
                     link.type === "link" ? (
