@@ -7,6 +7,14 @@
 
 ## Changelog
 
+### v1.4 — 2026-05-02
+- **Inventory — batch editing:** Edit batch from the batch detail page (dialog): batch number, expiry, stock date, wholesale/retail price, supplier search, full amount, and remaining quantity. Drug, brand, type, concentration, and batch status remain read-only there (status still via existing action buttons).
+- **Inventory — data layer:** `getBatchData` returns extra ids for forms; `updateBatch` server action with validation and path revalidation; `BatchDetailPayload` type in definitions; completing a batch status change also revalidates all-drugs and available-stocks lists.
+- **Prescriptions — oversubscribe stock:** Doctors can add inventory lines when prescribed quantity exceeds total available stock; shows a warning instead of blocking.
+- **Dispensing — negative remaining:** Nurses still pick an existing AVAILABLE batch; if on-hand stock is below the prescribed quantity, an inline warning explains that completing the prescription may drive **remaining quantity negative** until inventory is corrected.
+- **Dispensing UI:** Batch picker badges distinguish below-zero stock (red), shortfall vs prescribed line (violet), and usual low-stock tiers; fixed batch “mark completed” flow to restore selection on failure.
+- **Batch edits & lists:** `updateBatch` and the edit dialog allow **negative** remaining quantity (still require `fullAmount >= remainingQuantity`); all-drugs “Remaining” column and batch detail page show negative stock clearly.
+
 ### v1.3 — 2026-03-24
 - Removed the overengineered queue system (Queue and QueueEntry models) and all queue-related UI/actions.
 - Added a unified "Pending Prescriptions" page accessible to both nurses and doctors. Nurses can issue medicines; doctors can view pending prescriptions.

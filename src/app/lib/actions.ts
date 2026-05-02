@@ -11,9 +11,11 @@ import {
     StockAnalysis,
     StockData,
     StockQueryParams,
+    BatchDetailPayload,
 } from "@/app/lib/definitions";
 import {prisma} from "./prisma";
 import {BatchStatus, DrugType} from "@prisma/client";
+import {z} from "zod";
 import {DrugBufferStatus} from "@/app/(dashboard)/inventory/buffer-level/page";
 
 export async function getTotalPages(query = "", filter = "name") {
@@ -652,7 +654,7 @@ export async function addNewItem({
     }
 }
 
-export async function getBatchData(batchId: number) {
+export async function getBatchData(batchId: number): Promise<BatchDetailPayload> {
     try {
         const batchData = await prisma.batch.findUnique({
             where: {
@@ -683,6 +685,11 @@ export async function getBatchData(batchId: number) {
         }
 
         return {
+            id: batchData.id,
+            drugId: batchData.drugId,
+            drugBrandId: batchData.drugBrandId,
+            unitConcentrationId: batchData.unitConcentrationId,
+            supplierId: batchData.supplierId,
             number: batchData.number,
             drugName: batchData.drug.name,
             drugBrandName: batchData.drugBrand.name,
@@ -702,6 +709,83 @@ export async function getBatchData(batchId: number) {
         throw error;
     } finally {
         await prisma.$disconnect();
+    }
+}
+
+const updateBatchSchema = z
+    .object({
+        number: z.string().min(1, "Batch number is required").max(500),
+        expiry: z.string().min(1, "Expiry date is required"),
+        stockDate: z.string().min(1, "Stock date is required"),
+        wholesalePrice: z.coerce.number().finite().nonnegative(),
+        retailPrice: z.coerce.number().finite().nonnegative(),
+        supplierId: z.coerce.number().int().positive(),
+        fullAmount: z.coerce.number().finite().positive(),
+        remainingQuantity: z.coerce.number().finite(),
+    })
+    .refine((d) => d.fullAmount >= d.remainingQuantity, {
+        message: "Full amount must be greater than or equal to remaining quantity",
+        path: ["fullAmount"],
+    });
+
+export async function updateBatch(batchId: number, raw: unknown): Promise<myError> {
+    if (!batchId) {
+        return {success: false, message: "Batch ID not provided"};
+    }
+
+    const parsed = updateBatchSchema.safeParse(raw);
+    if (!parsed.success) {
+        const msg = parsed.error.errors.map((e) => e.message).join("; ");
+        return {success: false, message: msg || "Invalid input"};
+    }
+
+    const data = parsed.data;
+
+    const expiryTime = Date.parse(data.expiry);
+    const stockTime = Date.parse(data.stockDate);
+    if (Number.isNaN(expiryTime) || Number.isNaN(stockTime)) {
+        return {success: false, message: "Invalid date format"};
+    }
+
+    try {
+        const existing = await prisma.batch.findUnique({
+            where: {id: batchId},
+            select: {id: true},
+        });
+        if (!existing) {
+            return {success: false, message: "Batch not found"};
+        }
+
+        const supplier = await prisma.supplier.findUnique({
+            where: {id: data.supplierId},
+            select: {id: true},
+        });
+        if (!supplier) {
+            return {success: false, message: "Supplier not found"};
+        }
+
+        await prisma.batch.update({
+            where: {id: batchId},
+            data: {
+                number: data.number.trim(),
+                expiry: new Date(expiryTime),
+                stockDate: new Date(stockTime),
+                wholesalePrice: data.wholesalePrice,
+                retailPrice: data.retailPrice,
+                supplierId: data.supplierId,
+                fullAmount: data.fullAmount,
+                remainingQuantity: data.remainingQuantity,
+            },
+        });
+
+        revalidatePath("/inventory/all-drugs");
+        revalidatePath("/inventory/available-stocks");
+        revalidatePath(`/inventory/all-drugs/batch/${batchId}`);
+
+        return {success: true, message: "Batch updated successfully"};
+    } catch (error) {
+        console.error("updateBatch:", error);
+        return {success: false, message: "Failed to update batch"};
     }
 }
 
@@ -726,6 +810,8 @@ export async function handleConfirmationOfBatchStatusChange(
         });
 
         revalidatePath(`/inventory/all-drugs/batch/${batchId}`);
+        revalidatePath("/inventory/all-drugs");
+        revalidatePath("/inventory/available-stocks");
         return {success: true, message: "Batch status updated successfully"};
     } catch (error) {
         console.error("Error updating batch status:", error);

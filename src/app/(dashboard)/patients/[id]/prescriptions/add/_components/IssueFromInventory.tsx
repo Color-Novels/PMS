@@ -688,9 +688,15 @@ const IssueFromInventory: React.FC<IssuesListProps> = ({
             if (calculatedQuantity <= 0) {
                 setError("Invalid quantity");
                 return;
-            } else if (calculatedQuantity > selectedBrand.totalRemainingQuantity) {
-                setError(`Required quantity(${calculatedQuantity}) exceeds available stock(${selectedBrand.totalRemainingQuantity})`);
-                return;
+            }
+
+            if (calculatedQuantity > selectedBrand.totalRemainingQuantity) {
+                setWarning((prev) => {
+                    const note =
+                        `Prescribed quantity (${calculatedQuantity}) exceeds total stock (${selectedBrand.totalRemainingQuantity}). ` +
+                        `The nurse will assign a batch; remaining stock may go negative until inventory is corrected.`;
+                    return prev ? `${prev} · ${note}` : note;
+                });
             }
 
             const newIssue: IssueInForm = {

@@ -33,6 +33,17 @@ interface AssignBatchCardProps {
 
 type Batches = Awaited<ReturnType<typeof getBatches>>;
 
+function remainingStockBadgeColor(
+    remaining: number,
+    prescribedQty: number,
+): "red" | "yellow" | "blue" | "violet" {
+    if (remaining < 0) return "red";
+    if (remaining < prescribedQty) return "violet";
+    if (remaining < 50) return "red";
+    if (remaining < 150) return "yellow";
+    return "blue";
+}
+
 const AssignBatchCard = ({issue, onBatchAssign}: AssignBatchCardProps) => {
     const [batches, setBatches] = useState<Batches | null>(null);
     const [selectedBatch, setSelectedBatch] = useState<number | null>(null);
@@ -84,21 +95,24 @@ const AssignBatchCard = ({issue, onBatchAssign}: AssignBatchCardProps) => {
     }, [selectedBatch, onBatchAssign]);
 
     const handleComplete = async () => {
-        if (selectedBatch !== null) {
-            setSelectedBatch(null);
-            const result = await handleConfirmationOfBatchStatusChange(selectedBatch, "completed");
+        if (selectedBatch === null) return;
+        const batchIdToComplete = selectedBatch;
+        setSelectedBatch(null);
+        const result = await handleConfirmationOfBatchStatusChange(batchIdToComplete, "completed");
 
-            if (result.success) {
-                fetchAndUpdateBatches().then();
-            } else {
-                setSelectedBatch(selectedBatch);
-            }
+        if (result.success) {
+            fetchAndUpdateBatches().then();
+        } else {
+            setSelectedBatch(batchIdToComplete);
         }
     };
 
     const handleSelect = (batchId: string) => {
         setSelectedBatch(Number(batchId));
     };
+
+    const selectedBatchDetails =
+        batches?.find((b) => b.id === selectedBatch) ?? null;
 
     return (
         <div className={'flex gap-4 h-fit'}>
@@ -122,8 +136,15 @@ const AssignBatchCard = ({issue, onBatchAssign}: AssignBatchCardProps) => {
                                             <span className={'font-semibold'}>#{batch.number}</span>
                                             <div className="flex gap-2">
                                                 <CustomBadge
-                                                    text={`${batch.remainingQuantity} left`}
-                                                    color={batch.remainingQuantity < 50 ? "red" : batch.remainingQuantity < 150 ? "yellow" : "blue"}
+                                                    text={
+                                                        batch.remainingQuantity < 0
+                                                            ? `${batch.remainingQuantity} (below zero)`
+                                                            : `${batch.remainingQuantity} left`
+                                                    }
+                                                    color={remainingStockBadgeColor(
+                                                        batch.remainingQuantity,
+                                                        issue.quantity,
+                                                    )}
                                                 />
                                                 <CustomBadge
                                                     text={`Expires in: ${formatDistanceToNow(batch.expiry)}`}
@@ -142,6 +163,17 @@ const AssignBatchCard = ({issue, onBatchAssign}: AssignBatchCardProps) => {
                                 ))}
                             </SelectContent>
                         </Select>
+
+                        {selectedBatchDetails &&
+                            selectedBatchDetails.remainingQuantity < issue.quantity && (
+                                <div
+                                    className="text-amber-800 dark:text-amber-200 text-sm rounded-md border border-amber-400/70 bg-amber-50 dark:bg-amber-950/50 px-3 py-2">
+                                    Batch <strong>#{selectedBatchDetails.number}</strong> has{" "}
+                                    <strong>{selectedBatchDetails.remainingQuantity}</strong> units on hand,
+                                    but this line prescribes <strong>{issue.quantity}</strong>.
+                                    Completing the prescription will drive remaining stock negative until inventory is fixed.
+                                </div>
+                            )}
 
                         {error && <div className="text-red-500">{error}</div>}
 
