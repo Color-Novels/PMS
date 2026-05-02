@@ -12,6 +12,7 @@ RUN npm ci
 FROM base AS builder
 ENV NODE_ENV=production
 ENV NODE_OPTIONS=--max-old-space-size=1536
+ENV DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/pms
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
