@@ -4,8 +4,8 @@ output "instance_id" {
 }
 
 output "instance_public_ip" {
-  description = "Public IP address of the application host."
-  value       = aws_instance.app.public_ip
+  description = "Elastic IP address of the application host."
+  value       = aws_eip.app.public_ip
 }
 
 output "instance_public_dns" {

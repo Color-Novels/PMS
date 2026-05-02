@@ -18,10 +18,6 @@ data "aws_subnet" "selected" {
   id = data.aws_subnets.default.ids[0]
 }
 
-data "aws_ssm_parameter" "al2023_ami" {
-  name = "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
-}
-
 locals {
   common_tags = merge(
     {
@@ -36,14 +32,6 @@ resource "aws_security_group" "app" {
   name_prefix = "${var.project_name}-app-"
   description = "Security group for the ${var.project_name} application host"
   vpc_id      = data.aws_vpc.default.id
-
-  ingress {
-    description = "SSH"
-    from_port   = 22
-    to_port     = 22
-    protocol    = "tcp"
-    cidr_blocks = var.ssh_ingress_cidrs
-  }
 
   ingress {
     description = "HTTPS"
@@ -188,13 +176,12 @@ resource "aws_iam_instance_profile" "app" {
 }
 
 resource "aws_instance" "app" {
-  ami                         = data.aws_ssm_parameter.al2023_ami.value
+  ami                         = var.ubuntu_ami_id
   instance_type               = var.instance_type
   subnet_id                   = data.aws_subnet.selected.id
   vpc_security_group_ids      = [aws_security_group.app.id]
-  associate_public_ip_address = true
+  associate_public_ip_address = false
   iam_instance_profile        = aws_iam_instance_profile.app.name
-  key_name                    = var.key_name
 
   user_data = templatefile("${path.module}/user_data.sh.tftpl", {
     data_device_name = var.postgres_data_device_name
@@ -206,7 +193,22 @@ resource "aws_instance" "app" {
     delete_on_termination = true
   }
 
+  lifecycle {
+    ignore_changes = [associate_public_ip_address]
+  }
+
   tags = merge(local.common_tags, { Name = "${var.project_name}-app" })
+}
+
+resource "aws_eip" "app" {
+  domain = "vpc"
+
+  tags = merge(local.common_tags, { Name = "${var.project_name}-app-eip" })
+}
+
+resource "aws_eip_association" "app" {
+  instance_id   = aws_instance.app.id
+  allocation_id = aws_eip.app.id
 }
 
 resource "aws_ebs_volume" "postgres_data" {
