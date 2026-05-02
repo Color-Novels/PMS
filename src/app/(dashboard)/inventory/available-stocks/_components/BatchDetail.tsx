@@ -7,6 +7,7 @@ import { CustomBadge } from '@/app/(dashboard)/_components/CustomBadge';
 import { GiMedicines } from "react-icons/gi";
 import { FiShoppingCart } from 'react-icons/fi';
 import BatchStatusChangeButtonBar from '@/app/(dashboard)/inventory/available-stocks/_components/BatchStatusChangeButtonBar';
+import { BatchEditDialog } from '@/app/(dashboard)/inventory/available-stocks/_components/BatchEditDialog';
 
 export default async function BatchDetail({ batchId }: { batchId: string }) {
     const batchData = await getBatchData(parseInt(batchId));
@@ -14,11 +15,12 @@ export default async function BatchDetail({ batchId }: { batchId: string }) {
     return (
         <div className="flex flex-col flex-grow w-full p-4 gap-4">
             {/* Header */}
-            <div className="flex justify-between items-center bg-primary/10 p-6 rounded-xl shadow-sm">
+            <div className="flex flex-wrap justify-between items-center gap-3 bg-primary/10 p-6 rounded-xl shadow-sm">
                 <div>
                     <h1 className="text-3xl font-bold text-primary">Batch #{batchData.number}</h1>
                     <p className="text-gray-600 dark:text-gray-400 text-sm">Batch details and stock status</p>
                 </div>
+                <BatchEditDialog batchId={batchId} initial={batchData} />
             </div>
 
             <Card className="rounded-xl shadow-md">
@@ -102,7 +104,9 @@ export default async function BatchDetail({ batchId }: { batchId: string }) {
                         <div className="flex flex-col items-center">
                             <MdEventAvailable className="size-6 text-gray-500" />
                             <span className="font-semibold">Stock Available</span>
-                            <span>{batchData.remainingQuantity} / {batchData.fullAmount}</span>
+                            <span className={batchData.remainingQuantity < 0 ? "text-red-600 font-semibold" : ""}>
+                                {batchData.remainingQuantity} / {batchData.fullAmount}
+                            </span>
                         </div>
                     </div>
                 </CardContent>

@@ -1,6 +1,6 @@
 import type {LucideIcon} from "lucide-react";
 import {ChargeType, Role} from "@prisma/client";
-import type {DrugType} from "@prisma/client";
+import type {DrugType, BatchStatus} from "@prisma/client";
 
 export type SessionPayload = {
     id: number;
@@ -83,6 +83,28 @@ export type InventoryFormData = {
     supplierId?: number;
     supplierName: string; // Add supplierName property
     supplierContact: string; // Add supplierContact property
+};
+
+/** Batch detail page + edit dialog (matches getBatchData shape). */
+export type BatchDetailPayload = {
+    id: number;
+    drugId: number;
+    drugBrandId: number;
+    unitConcentrationId: number;
+    supplierId: number;
+    number: string;
+    drugName: string;
+    drugBrandName: string;
+    drugType: DrugType;
+    fullAmount: number;
+    remainingQuantity: number;
+    expiryDate: string;
+    stockDate: string;
+    retailPrice: number;
+    wholesalePrice: number;
+    supplier: string;
+    status: BatchStatus;
+    unitConcentration: number;
 };
 
 // export type InventoryFormData = {

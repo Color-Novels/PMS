@@ -7,6 +7,42 @@ import {Badge} from "@/components/ui/badge"
 
 const changelog = [
     {
+        version: "1.4",
+        date: "2026-05-02",
+        updates: [
+            {
+                type: "Added",
+                description:
+                    "Edit batch from the batch detail page: dialog for batch number, dates, wholesale/retail price, supplier, and quantities. Drug, brand, type, concentration, and status stay read-only in the dialog (status still via existing buttons).",
+            },
+            {
+                type: "Changed",
+                description:
+                    "Extended batch detail payload and server `updateBatch` action with validation and cache revalidation; status changes now also refresh inventory list routes.",
+            },
+            {
+                type: "Changed",
+                description:
+                    "Prescribing from inventory no longer blocks when quantity exceeds stock—shows a warning. Nurses can assign a batch anyway; completing the Rx may decrement remaining quantity below zero.",
+            },
+            {
+                type: "Added",
+                description:
+                    "Batch assignment UI warns when chosen batch has less on hand than the line quantity; badges highlight negative or shortfall stock.",
+            },
+            {
+                type: "Fixed",
+                description:
+                    "Batch “mark completed” action restores selection if the server request fails.",
+            },
+            {
+                type: "Changed",
+                description:
+                    "Batch edit and inventory lists support negative remaining quantity where applicable; edits still enforce full amount versus remaining consistency.",
+            },
+        ],
+    },
+    {
         version: "1.3",
         date: "2026-03-24",
         updates: [
