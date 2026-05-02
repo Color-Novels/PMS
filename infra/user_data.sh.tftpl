@@ -1,26 +1,6 @@
 #!/bin/bash
 set -euxo pipefail
 
-dnf update -y
-dnf install -y docker xfsprogs
-
-systemctl enable docker
-systemctl start docker
-
-usermod -aG docker ec2-user
-
-mkdir -p /usr/local/lib/docker/cli-plugins
-
-COMPOSE_VERSION="v2.40.1"
-curl -SL "https://github.com/docker/compose/releases/download/$${COMPOSE_VERSION}/docker-compose-linux-x86_64" \
-  -o /usr/local/lib/docker/cli-plugins/docker-compose
-chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
-
-BUILDX_VERSION="v0.18.0"
-curl -SL "https://github.com/docker/buildx/releases/download/$${BUILDX_VERSION}/buildx-$${BUILDX_VERSION}.linux-amd64" \
-  -o /usr/local/lib/docker/cli-plugins/docker-buildx
-chmod +x /usr/local/lib/docker/cli-plugins/docker-buildx
-
 mkdir -p /data/postgres
 
 DATA_DEVICE=""
@@ -37,13 +17,14 @@ if [ -z "$DATA_DEVICE" ]; then
 fi
 
 if ! blkid "$DATA_DEVICE" >/dev/null 2>&1; then
-  mkfs.xfs -f "$DATA_DEVICE"
+  mkfs.ext4 -F "$DATA_DEVICE"
 fi
 
 UUID="$(blkid -s UUID -o value "$DATA_DEVICE")"
+FSTYPE="$(blkid -s TYPE -o value "$DATA_DEVICE")"
 
 if ! grep -q "$UUID" /etc/fstab; then
-  echo "UUID=$UUID /data/postgres xfs defaults,nofail 0 2" >> /etc/fstab
+  echo "UUID=$UUID /data/postgres $FSTYPE defaults,nofail 0 2" >> /etc/fstab
 fi
 
 mount -a
@@ -52,12 +33,19 @@ mountpoint -q /data/postgres
 
 chmod 700 /data/postgres
 
-cat >/etc/motd <<'EOF'
-Host is prepared for the PMS deployment.
+SWAPFILE="/swapfile"
+SWAPSIZE_MIB=2048
 
-Next steps:
-1. Clone or copy the application into /opt/pms
-2. Create the production .env file
-3. Start the stack with:
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
-EOF
+if ! swapon --show=NAME --noheadings | grep -qx "$SWAPFILE"; then
+  if [ ! -f "$SWAPFILE" ]; then
+    fallocate -l "$${SWAPSIZE_MIB}M" "$SWAPFILE"
+    chmod 600 "$SWAPFILE"
+    mkswap "$SWAPFILE"
+  fi
+
+  swapon "$SWAPFILE"
+fi
+
+if ! grep -q "^$SWAPFILE " /etc/fstab; then
+  echo "$SWAPFILE none swap sw 0 0" >> /etc/fstab
+fi

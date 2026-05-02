@@ -4,10 +4,9 @@ services:
       - /data/postgres:/var/lib/postgresql/data
 
   app:
-    image: patient-management-system:${APP_IMAGE_TAG:-latest}
-    build:
-      context: .
-      target: runner
+    image: ${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${PROJECT_NAME}-app:${IMAGE_TAG}
+    build: null
+    pull_policy: always
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-pms}
       HOSTNAME: 0.0.0.0
