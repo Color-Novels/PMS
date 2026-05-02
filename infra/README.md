@@ -43,6 +43,10 @@ It creates:
    - `AWS_GITHUB_ACTIONS_ROLE_ARN` to the Terraform output `github_actions_role_arn`
    - `AWS_REGION` to your deployment region, for example `ap-south-1`
    - `ECR_REPOSITORY` to the Terraform output `ecr_repository_name`
+   - `BACKUP_BUCKET_NAME` to the Terraform output `backup_bucket_name` (compose files are synced to `s3://…/deploy/` on each publish)
+   - `INSTANCE_ID` to the Terraform output `instance_id` (SSM deploy targets this host directly)
+
+   Optional: if `BACKUP_BUCKET_NAME` is omitted, the publish workflow falls back to the same default as Terraform `backup_bucket_name`. `INSTANCE_ID` has no default—set it after each instance replacement.
 
 ## After Provisioning
 
@@ -52,7 +56,9 @@ To run the app on the instance:
 
 Images are built elsewhere (for example GitHub Actions) and pushed to ECR. You do **not** need the full repository on the server—only the compose files and environment config.
 
-1. Create a directory on the instance (for example `/opt/pms`) and copy into it:
+For routine releases, the `Publish App Image` workflow uploads `docker-compose.yml` and the pinned `docker-compose.prod.yml` to the backup bucket under `deploy/`, then runs the same pull / `up` / migrate steps on the EC2 host via SSM. You still need an initial `.env` on the server under `/opt/pms` (not stored in the bucket by CI).
+
+1. **Bootstrap only:** create a directory on the instance (for example `/opt/pms`) and copy into it:
 
    - `docker-compose.yml`
    - `docker-compose.prod.yml`
@@ -74,7 +80,7 @@ Images are built elsewhere (for example GitHub Actions) and pushed to ECR. You d
 
 4. Run database migrations:
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app npx prisma migrate deploy
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml exec app ./node_modules/.bin/prisma migrate deploy
    ```
 
 ## Notes

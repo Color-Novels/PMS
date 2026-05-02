@@ -319,6 +319,27 @@ data "aws_iam_policy_document" "github_actions_ecr_policy" {
     ]
     resources = [aws_ecr_repository.app.arn]
   }
+
+  statement {
+    sid = "DeployComposeToS3"
+
+    actions = [
+      "s3:PutObject",
+    ]
+
+    resources = ["${aws_s3_bucket.backups.arn}/deploy/*"]
+  }
+
+  statement {
+    sid = "SSMSendCommandToAppInstance"
+
+    actions = [
+      "ssm:SendCommand",
+      "ssm:GetCommandInvocation",
+    ]
+
+    resources = ["*"]
+  }
 }
 
 resource "aws_iam_role_policy" "github_actions_ecr" {
