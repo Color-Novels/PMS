@@ -4,7 +4,7 @@ services:
       - /data/postgres:/var/lib/postgresql/data
 
   app:
-    image: 218014315528.dkr.ecr.ap-south-1.amazonaws.com/pms-thoduwawa-app:06be9d6be30f1aec657d53baad4e977298372d15
+    image: 218014315528.dkr.ecr.ap-south-1.amazonaws.com/pms-thoduwawa-app:aaf1b0f1311eb1be4629ad5b74d6cb4d43d15e41
     build: null
     pull_policy: always
     environment:
