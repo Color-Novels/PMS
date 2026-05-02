@@ -5,7 +5,18 @@ on:
     branches:
       - main
     paths-ignore:
+      # Bot commit from this workflow; avoid re-running publish/deploy on pin-only bumps
       - 'docker-compose.prod.yml'
+      # CI/metadata only — no Docker image rebuild needed
+      - '.github/**'
+      # IaC/docs/editor noise — unrelated to app image
+      - 'infra/**'
+      - 'docs/**'
+      - '.cursor/**'
+      - '.codex/**'
+      - '.idea/**'
+      - '.vscode/**'
+      - '**/*.md'
   workflow_dispatch:
 
 permissions:
