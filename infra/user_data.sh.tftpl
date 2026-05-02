@@ -2,7 +2,7 @@
 set -euxo pipefail
 
 dnf update -y
-dnf install -y docker xfsprogs
+dnf install -y docker xfsprogs awscli
 
 systemctl enable docker
 systemctl start docker
@@ -58,6 +58,8 @@ Host is prepared for the PMS deployment.
 Next steps:
 1. Clone or copy the application into /opt/pms
 2. Create the production .env file
-3. Start the stack with:
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+3. Log Docker into ECR with the instance role
+4. Pull the pinned app image and start the stack:
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull app
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 EOF

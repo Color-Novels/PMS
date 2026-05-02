@@ -68,3 +68,21 @@ variable "tags" {
   type        = map(string)
   default     = {}
 }
+
+variable "github_owner" {
+  description = "GitHub organization or username owning the repository."
+  type        = string
+  default     = "Color-Novels"
+}
+
+variable "github_repo" {
+  description = "GitHub repository name."
+  type        = string
+  default     = "PMS"
+}
+
+variable "ecr_image_retention_count" {
+  description = "Maximum number of images to keep in the application ECR repository."
+  type        = number
+  default     = 5
+}

@@ -22,3 +22,18 @@ output "backup_bucket_name" {
   description = "S3 bucket used for backups."
   value       = aws_s3_bucket.backups.id
 }
+
+output "ecr_repository_url" {
+  description = "ECR repository URL for the application image."
+  value       = aws_ecr_repository.app.repository_url
+}
+
+output "ecr_repository_name" {
+  description = "ECR repository name for the application image."
+  value       = aws_ecr_repository.app.name
+}
+
+output "github_actions_role_arn" {
+  description = "ARN of the IAM role for GitHub Actions to assume."
+  value       = aws_iam_role.github_actions.arn
+}
