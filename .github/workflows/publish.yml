@@ -5,7 +5,7 @@ on:
     branches:
       - main
     paths-ignore:
-      # Bot commit from this workflow; avoid re-running publish/deploy on pin-only bumps
+      # The deploy job sets the image tag itself, so edits here alone need no rebuild
       - 'docker-compose.prod.yml'
       # CI/metadata only — no Docker image rebuild needed
       - '.github/**'
@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   id-token: write
 
 concurrency:
@@ -40,8 +40,6 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set image tag
         run: echo "IMAGE_TAG=${GITHUB_SHA}" >> "$GITHUB_ENV"
@@ -78,17 +76,6 @@ jobs:
           IMAGE_URI: ${{ steps.login-ecr.outputs.registry }}/${{ env.ECR_REPOSITORY }}:${{ env.IMAGE_TAG }}
         run: |
           perl -0pi -e 's|image: .*|image: '"$IMAGE_URI"'|' docker-compose.prod.yml
-
-      - name: Commit pinned compose image back to GitHub
-        run: |
-          if git diff --quiet -- docker-compose.prod.yml; then
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docker-compose.prod.yml
-          git commit -m "chore: pin production image to ${IMAGE_TAG}"
-          git push
 
       - name: Upload Compose files to S3
         run: |
