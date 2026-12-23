@@ -19,6 +19,7 @@ import {
     FormMessage,
 } from "@/components/ui/form";
 import {Input} from "@/components/ui/input";
+import {PasswordInput} from "@/components/ui/password-input";
 import {useForm} from "react-hook-form";
 import {Gender} from "@prisma/client";
 import {validateEmail, validateMobile, handleServerAction} from "@/app/lib/utils";
@@ -207,7 +208,7 @@ const AddUserDialog = () => {
                                 <FormItem>
                                     <FormLabel>Password <span className="text-red-500">*</span></FormLabel>
                                     <FormControl>
-                                        <Input type="password" {...field} />
+                                        <PasswordInput {...field} />
                                     </FormControl>
                                     <FormMessage/>
                                 </FormItem>
@@ -221,7 +222,7 @@ const AddUserDialog = () => {
                                 <FormItem>
                                     <FormLabel>Confirm Password <span className="text-red-500">*</span></FormLabel>
                                     <FormControl>
-                                        <Input type="password" {...field} />
+                                        <PasswordInput {...field} />
                                     </FormControl>
                                     <FormMessage/>
                                 </FormItem>

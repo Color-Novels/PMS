@@ -17,7 +17,7 @@ import {
     FormLabel,
     FormMessage,
 } from "@/components/ui/form";
-import {Input} from "@/components/ui/input";
+import {PasswordInput} from "@/components/ui/password-input";
 import {useForm} from "react-hook-form";
 import {handleServerAction} from "@/app/lib/utils";
 
@@ -96,7 +96,7 @@ const ChangePasswordDialog = ({userID, currentPw, trigger}: {
                                     <FormItem>
                                         <FormLabel>Current Password</FormLabel>
                                         <FormControl>
-                                            <Input type="password" {...field} />
+                                            <PasswordInput {...field} />
                                         </FormControl>
                                         <FormMessage/>
                                     </FormItem>
@@ -111,7 +111,7 @@ const ChangePasswordDialog = ({userID, currentPw, trigger}: {
                                 <FormItem>
                                     <FormLabel>New Password</FormLabel>
                                     <FormControl>
-                                        <Input type="password" {...field} />
+                                        <PasswordInput {...field} />
                                     </FormControl>
                                     <FormMessage/>
                                 </FormItem>
@@ -125,7 +125,7 @@ const ChangePasswordDialog = ({userID, currentPw, trigger}: {
                                 <FormItem>
                                     <FormLabel>Confirm New Password</FormLabel>
                                     <FormControl>
-                                        <Input type="password" {...field} />
+                                        <PasswordInput {...field} />
                                     </FormControl>
                                     <FormMessage/>
                                 </FormItem>
