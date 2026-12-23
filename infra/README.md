@@ -73,6 +73,9 @@ For routine releases, the `Publish App Image` workflow uploads `docker-compose.y
    ```
 
 3. From the same directory, pull and start the pinned production image:
+
+   The workflow does not commit the image tag back to Git, so the tag in the repository copy of `docker-compose.prod.yml` may be outdated. Use the copy under `s3://<backup-bucket>/deploy/`, or set `image` to the tag you want first.
+
    ```bash
    docker compose -f docker-compose.yml -f docker-compose.prod.yml pull app
    docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
